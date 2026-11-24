@@ -1,10 +1,11 @@
-# 0.8.2
+# 0.8.2 2026-11-24
 
 feat:
 1. SqlExecutor的END_SQL_SIGN从";"变更为"; *(\\r?\\n+)+"
 2. DMLFeature加入AutoIncrementInsert支持，不同的数据库的Dialect对AutoIncrementInsert策略的实现有差异
 3. DMLFeature的table(TableElement table)变更为table(AliasRepository table)
 4. TableElement实现AliasRepository, ColumnElement实现AliasField，ColumnElement实现Field
+5. 修复ParamedColumnElement.ignore(Object)在ba|nba调用min,max都为null时报错 
 
 chore:
 1. 升级依赖

@@ -36,6 +36,7 @@ public abstract class AbstractDMLFeature<D extends Dialect> implements DMLFeatur
     /** The dialect. */
     protected final D dialect;
 
+    /** The auto increment insert. */
     protected AutoIncrementInsert autoIncrementInsert = AutoIncrementInsert.NULL_VALUE;
 
     /**
@@ -350,11 +351,17 @@ public abstract class AbstractDMLFeature<D extends Dialect> implements DMLFeatur
     //
     // ****************************************************************************************************************
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public AutoIncrementInsert getAutoIncrementInsert() {
         return autoIncrementInsert;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setAutoIncrementInsert(AutoIncrementInsert autoIncrementInsert) {
         this.autoIncrementInsert = autoIncrementInsert;
@@ -382,6 +389,7 @@ public abstract class AbstractDMLFeature<D extends Dialect> implements DMLFeatur
      * @param pkColumnName the pk column name
      * @param columnNames the column names
      * @param autoIncrement the auto increment
+     * @return real insert columns
      */
     protected String[] insertColumns(StringBuilder sql, String tableName, String pkColumnName, String[] columnNames,
         boolean autoIncrement) {
@@ -443,6 +451,7 @@ public abstract class AbstractDMLFeature<D extends Dialect> implements DMLFeatur
      *
      * @param pkColumnName the pk column name
      * @param columnNames the column names
+     * @param autoIncrement the auto increment
      * @return the filtered columns
      */
     protected String[] filterPrimaryKey(String pkColumnName, String[] columnNames, boolean autoIncrement) {

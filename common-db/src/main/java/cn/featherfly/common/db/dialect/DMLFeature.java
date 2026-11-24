@@ -68,7 +68,6 @@ public interface DMLFeature {
      * @param tableName the table name
      * @param columnNames the column names
      * @param insertAmount the insert amount
-     * @param autoIncrement the auto increment
      * @return sql of batch insert
      */
     default String insertBatch(String tableName, String[] columnNames, int insertAmount) {
@@ -624,17 +623,14 @@ public interface DMLFeature {
      * @author zhongj
      */
     public enum AutoIncrementInsert {
-        /**
-         * ignore primary key column for insert sql
-         */
+
+        /** ignore primary key column for insert sql. */
         IGNORE_PRIMARY_KEY_COLUMN,
-        /**
-         * use the keyword DEFAULT as a placeholder for insert sql
-         */
+
+        /** use the keyword DEFAULT as a placeholder for insert sql. */
         DEFAULT_PALCEHOLD,
-        /**
-         * use null value
-         */
+
+        /** use null value. */
         NULL_VALUE;
     }
 }

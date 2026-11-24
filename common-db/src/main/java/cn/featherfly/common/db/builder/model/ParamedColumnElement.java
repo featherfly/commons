@@ -116,23 +116,42 @@ public abstract class ParamedColumnElement extends ColumnElement {
         if (value instanceof FieldValueOperator) {
             return ignoreStrategy.test(((FieldValueOperator<?>) value).getValue());
         } else if (value.getClass().isArray()) {
-            int length = Array.getLength(value);
-            if (length > 0) {
-                Object first = Array.get(value, 0);
-                Class<?> type = getFieldValueType(first);
-                first = unwrapFieldValueOperator(first);
-                Object newArray = Array.newInstance(type, length);
-                Array.set(newArray, 0, first);
-                for (int i = 1; i < length; i++) {
-                    Array.set(newArray, i, unwrapFieldValueOperator(Array.get(value, i)));
-                }
-                return ignoreStrategy.test(newArray);
-            } else {
-                return ignoreStrategy.test(null); // 使用null而不适用空数组可以规避类型错误
-            }
+            return ignoreArray(value);
         } else {
             return ignoreStrategy.test(value);
         }
+    }
+
+    private boolean ignoreArray(Object value) {
+        int length = Array.getLength(value);
+
+        if (length == 0) {
+            return ignoreStrategy.test(null); // 使用null而不适用空数组可以规避类型错误
+        }
+
+        // 找出第一个非 null 的元素作为类型来源
+        int firstNonNullIndex = -1;
+        Object firstNonNull = null;
+        for (int i = 0; i < length; i++) {
+            Object element = Array.get(value, i);
+            if (element != null) {
+                firstNonNullIndex = i;
+                firstNonNull = element;
+                break;
+            }
+        }
+
+        // 数组中所有元素都为 null，视为忽略
+        if (firstNonNullIndex < 0) {
+            return ignoreStrategy.test(null);
+        }
+
+        Class<?> type = getFieldValueType(firstNonNull);
+        Object newArray = Array.newInstance(type, length);
+        for (int i = 0; i < length; i++) {
+            Array.set(newArray, i, unwrapFieldValueOperator(Array.get(value, i)));
+        }
+        return ignoreStrategy.test(newArray);
     }
 
     private Object unwrapFieldValueOperator(Object value) {
@@ -140,6 +159,9 @@ public abstract class ParamedColumnElement extends ColumnElement {
     }
 
     private Class<?> getFieldValueType(Object value) {
+        if (value == null) {
+            return null;
+        }
         return value instanceof FieldValueOperator ? ((FieldValueOperator<?>) value).getType() : value.getClass();
     }
 }

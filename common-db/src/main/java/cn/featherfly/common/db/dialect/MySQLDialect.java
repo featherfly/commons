@@ -56,8 +56,8 @@ public class MySQLDialect extends AbstractDialect {
     public MySQLDialect(DatabaseMetadata databaseMetadata) {
         super();
         boolean aliasForUpsert = true;
-        if (databaseMetadata.getMajorVersion() < 8 ||
-            databaseMetadata.getMajorVersion() == 8 && databaseMetadata.getDriverMinorVersion() == 0
+        if (databaseMetadata.getMajorVersion() < 8
+            || databaseMetadata.getMajorVersion() == 8 && databaseMetadata.getDriverMinorVersion() == 0
                 && VERSION_PATTERN.matcher(databaseMetadata.getProductVersion()).matches()
                 && Num.parse(StringUtils.substringAfterLast(databaseMetadata.getProductVersion(), '.'), 0) < 20) {
             aliasForUpsert = false;
@@ -132,13 +132,11 @@ public class MySQLDialect extends AbstractDialect {
         StringBuilder pagingSelect = new StringBuilder(sql.length() + sqlLengthOffset);
         pagingSelect.append(sql);
         if (isParamNamed) {
-            pagingSelect.append(" ").append(getKeyword("LIMIT"));
             if (start > 0) {
-                pagingSelect.append(" ").append(startSymbol).append(START_PARAM_NAME).append(",")
-                    .append(startSymbol).append(LIMIT_PARAM_NAME);
+                pagingSelect
+                    .append(Str.format(" LIMIT {0}{1},{0}{2}", startSymbol, START_PARAM_NAME, LIMIT_PARAM_NAME));
             } else {
-                pagingSelect.append(" ").append(startSymbol).append(LIMIT_PARAM_NAME);
-                pagingSelect.append(Str.format(" {0}{1}", startSymbol, LIMIT_PARAM_NAME));
+                pagingSelect.append(Str.format(" LIMIT {0}{1}", startSymbol, LIMIT_PARAM_NAME));
             }
         } else {
             pagingSelect.append(" ").append(getKeyword("LIMIT")).append(" ?");

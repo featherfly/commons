@@ -195,8 +195,7 @@ public class MysqlDialectTest extends DialectTest {
         assertEquals(sql, "INSERT INTO `user` (`name`, `descp`) VALUES (?, ?),(?, ?),(?, ?)");
 
         sql = dialect.dml().insertBatch("user", "id", new String[] { "id", "name", "descp" }, 5, true);
-        assertEquals(sql,
-            "INSERT INTO `user` (`name`, `descp`) VALUES (?, ?),(?, ?),(?, ?),(?, ?),(?, ?)");
+        assertEquals(sql, "INSERT INTO `user` (`name`, `descp`) VALUES (?, ?),(?, ?),(?, ?),(?, ?),(?, ?)");
 
         // ----------------------------------------------------------------------------------------------------------------
 
@@ -225,6 +224,10 @@ public class MysqlDialectTest extends DialectTest {
         String pageNamedParamSql = dialect.getPaginationSql("select * from user", 11, 10);
         System.out.println(pageNamedParamSql);
         assertEquals(pageNamedParamSql, "select * from user LIMIT ?,?");
+
+        pageNamedParamSql = dialect.getPaginationSql("select * from user where id > ?", 11, 10);
+        System.out.println(pageNamedParamSql);
+        assertEquals(pageNamedParamSql, "select * from user where id > ? LIMIT ?,?");
     }
 
     /**
@@ -236,6 +239,15 @@ public class MysqlDialectTest extends DialectTest {
         String pageNamedParamSql = dialect.getNamedParamPaginationSql("select * from user", 11, 10);
         System.out.println(pageNamedParamSql);
         assertEquals(pageNamedParamSql, "select * from user LIMIT :dialect_paging_start,:dialect_paging_limit");
+
+        pageNamedParamSql = dialect.getNamedParamPaginationSql("select * from user", 0, 10);
+        System.out.println(pageNamedParamSql);
+        assertEquals(pageNamedParamSql, "select * from user LIMIT :dialect_paging_limit");
+
+        pageNamedParamSql = dialect.getNamedParamPaginationSql("select * from user where id > ?", 11, 10);
+        System.out.println(pageNamedParamSql);
+        assertEquals(pageNamedParamSql,
+            "select * from user where id > ? LIMIT :dialect_paging_start,:dialect_paging_limit");
     }
 
     /**

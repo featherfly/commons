@@ -2,33 +2,21 @@
 package cn.featherfly.common.db.mapping;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.persistence.Embedded;
-import javax.persistence.Id;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
-import javax.persistence.UniqueConstraint;
-
 import cn.featherfly.common.bean.BeanDescriptor;
 import cn.featherfly.common.bean.BeanProperty;
 import cn.featherfly.common.bean.PropertyAccessor;
 import cn.featherfly.common.bean.PropertyAccessorFactory;
-import cn.featherfly.common.constant.Chars;
 import cn.featherfly.common.db.Table;
 import cn.featherfly.common.db.dialect.Dialect;
-import cn.featherfly.common.db.jpa.Comment;
 import cn.featherfly.common.db.metadata.DatabaseMetadata;
 import cn.featherfly.common.lang.Lang;
 import cn.featherfly.common.lang.SystemPropertyUtils;
-import cn.featherfly.common.repository.Index;
-import cn.featherfly.common.repository.id.IdGeneratorManager;
 import cn.featherfly.common.repository.mapping.ClassNameConversion;
 import cn.featherfly.common.repository.mapping.PropertyMapping.Mode;
 import cn.featherfly.common.repository.mapping.PropertyNameConversion;
@@ -46,13 +34,13 @@ public class StrictJdbcMappingFactory extends AbstractJdbcMappingFactory {
      * @param metadata the metadata
      * @param dialect the dialect
      * @param sqlTypeMappingManager the sql type mapping manager
-     * @param idGeneratorManager the id generator manager
+     * @param jpaProcessor the jpa processor
      * @param propertyAccessorFactory the property accessor factory
      */
     public StrictJdbcMappingFactory(DatabaseMetadata metadata, Dialect dialect,
-        SqlTypeMappingManager sqlTypeMappingManager, IdGeneratorManager idGeneratorManager,
+        SqlTypeMappingManager sqlTypeMappingManager, JpaProcessor jpaProcessor,
         PropertyAccessorFactory propertyAccessorFactory) {
-        this(metadata, dialect, sqlTypeMappingManager, idGeneratorManager, null, null, propertyAccessorFactory);
+        this(metadata, dialect, sqlTypeMappingManager, jpaProcessor, null, null, propertyAccessorFactory);
     }
 
     /**
@@ -61,31 +49,18 @@ public class StrictJdbcMappingFactory extends AbstractJdbcMappingFactory {
      * @param metadata the metadata
      * @param dialect the dialect
      * @param sqlTypeMappingManager the sql type mapping manager
-     * @param idGeneratorManager the id generator manager
+     * @param jpaProcessor the jpa processor
      * @param classNameConversions the class name conversions
      * @param propertyNameConversions the property name conversions
      * @param propertyAccessorFactory the property accessor factory
      */
     public StrictJdbcMappingFactory(DatabaseMetadata metadata, Dialect dialect,
-        SqlTypeMappingManager sqlTypeMappingManager, IdGeneratorManager idGeneratorManager,
+        SqlTypeMappingManager sqlTypeMappingManager, JpaProcessor jpaProcessor,
         List<ClassNameConversion> classNameConversions, List<PropertyNameConversion> propertyNameConversions,
         PropertyAccessorFactory propertyAccessorFactory) {
-        super(metadata, dialect, sqlTypeMappingManager, idGeneratorManager, classNameConversions,
+        super(metadata, dialect, sqlTypeMappingManager, jpaProcessor, classNameConversions,
             propertyNameConversions, propertyAccessorFactory);
         setCheckMapping(true);
-    }
-
-    private <T> List<Index> createIndexs(javax.persistence.Table table) {
-        List<Index> indexs = new ArrayList<>();
-        if (table != null) {
-            for (javax.persistence.Index index : table.indexes()) {
-                indexs.add(new Index(index.name(), index.columnList().split(Chars.COMMA), index.unique()));
-            }
-            for (UniqueConstraint unique : table.uniqueConstraints()) {
-                indexs.add(new Index(unique.name(), unique.columnNames(), true));
-            }
-        }
-        return indexs;
     }
 
     /**
@@ -100,16 +75,8 @@ public class StrictJdbcMappingFactory extends AbstractJdbcMappingFactory {
         BeanDescriptor<T> bd = BeanDescriptor.getBeanDescriptor(type);
         String tableName = getMappingTableName(type);
         tableName = dialect.convertTableOrColumnName(tableName);
-        String remark = null;
-        String schema = null;
-        Comment comment = bd.getAnnotation(Comment.class);
-        if (comment != null) {
-            remark = comment.value();
-        }
-        javax.persistence.Table table = bd.getAnnotation(javax.persistence.Table.class);
-        if (table != null) {
-            schema = table.schema();
-        }
+
+        Table table = jpaProcessor.getTable(bd);
         // object to db 严格按照对象映射
         //        if (Lang.isEmpty(schema)) {
         //            schema = dialect.getDefaultSchema(metadata.getName());
@@ -146,8 +113,9 @@ public class StrictJdbcMappingFactory extends AbstractJdbcMappingFactory {
         checkTableMapping(tableMapping);
 
         // 形成映射对象
-        JdbcClassMapping<T> classMapping = new JdbcClassMapping<>(type, tableName, schema, remark);
-        classMapping.addIndexs(createIndexs(table));
+        JdbcClassMapping<T> classMapping =
+            new JdbcClassMapping<>(type, tableName, table.getSchema(), table.getRemark());
+        classMapping.addIndexs(jpaProcessor.createIndexs(bd));
 
         classMapping.addPropertyMappings(tableMapping.values().stream()
             .sorted((p1, p2) -> p1.getIndex() < p2.getIndex() ? -1 : 1).collect(Collectors.toList()));
@@ -168,11 +136,10 @@ public class StrictJdbcMappingFactory extends AbstractJdbcMappingFactory {
         if (isTransient(beanProperty, logInfo)) {
             return false;
         }
-        boolean isPk = beanProperty.hasAnnotation(Id.class);
+        boolean isPk = jpaProcessor.isPrimaryKey(beanProperty);
         JdbcPropertyMapping mapping = new JdbcPropertyMapping();
 
-        Embedded embedded = beanProperty.getAnnotation(Embedded.class);
-        if (embedded != null) {
+        if (jpaProcessor.isEmbedded(beanProperty)) {
             mappinEmbedded(mapping, beanProperty, propertyAccessor, logInfo);
             tableMapping.put(mapping.getRepositoryFieldName(), mapping);
         } else {
@@ -187,13 +154,13 @@ public class StrictJdbcMappingFactory extends AbstractJdbcMappingFactory {
                 if (isPk) {
                     setIdGenerator(mapping, beanProperty, tableName, columnName);
                 }
-                ManyToOne manyToOne = beanProperty.getAnnotation(ManyToOne.class);
-                OneToOne oneToOne = beanProperty.getAnnotation(OneToOne.class);
-                OneToMany oneToMany = beanProperty.getAnnotation(OneToMany.class);
-                if (manyToOne != null || oneToOne != null) {
+                if (jpaProcessor.isManyToOne(beanProperty) || jpaProcessor.isOneToOne(beanProperty)) {
                     mappingForeignKey(mapping, beanProperty, columnName, propertyAccessor, logInfo);
-                } else if (oneToMany != null) {
+                } else if (jpaProcessor.isOneToMany(beanProperty)) {
                     // IMPLSOON 一对多还未实现
+                    throw new JdbcMappingException("unimplemented");
+                } else if (jpaProcessor.isManyToMany(beanProperty)) {
+                    // IMPLSOON 多对多还未实现
                     throw new JdbcMappingException("unimplemented");
                 } else {
                     mapping.setRepositoryFieldName(columnName);

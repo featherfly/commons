@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 import cn.featherfly.common.db.builder.BuilderUtils;
 import cn.featherfly.common.db.dialect.Dialect;
 import cn.featherfly.common.exception.NotImplementedException;
-import cn.featherfly.common.lang.Strings;
+import cn.featherfly.common.lang.Str;
 import cn.featherfly.common.operator.AggregateFunction;
 import cn.featherfly.common.repository.builder.dml.FindBuilder;
 import cn.featherfly.common.repository.builder.dml.QueryBuilder;
@@ -35,7 +35,7 @@ public class SqlQueryBuilder implements SelectBuilder, QueryBuilder {
     /**
      * Instantiates a new sql query builder.
      *
-     * @param dialect        dialect
+     * @param dialect dialect
      * @param ignoreStrategy the ignore strategy
      */
     public SqlQueryBuilder(Dialect dialect, Predicate<?> ignoreStrategy) {
@@ -56,7 +56,7 @@ public class SqlQueryBuilder implements SelectBuilder, QueryBuilder {
             result.append(selectBuilder.build());
         }
         String condition = conditionGroup.build();
-        if (Strings.isNotBlank(condition)) {
+        if (Str.isNotBlank(condition)) {
             BuilderUtils.link(result, "WHERE");
             BuilderUtils.link(result, condition);
         }

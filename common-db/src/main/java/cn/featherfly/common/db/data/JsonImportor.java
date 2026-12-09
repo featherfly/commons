@@ -72,18 +72,18 @@ public class JsonImportor extends AbstractDataImportor {
             while (parser.nextToken() != null) {
                 // 读取表信息
                 System.out.print("token: " + parser.getCurrentToken().asString());
-                System.out.print(" \t name : " + parser.getCurrentName());
+                System.out.print(" \t name : " + parser.currentName());
                 System.out.println(" \t " + parser.getCurrentToken());
 
                 if (parser.getCurrentToken() == JsonToken.START_ARRAY) {
                     System.out.print("token == JsonToken.START_ARRAY: " + parser.getCurrentToken().asString());
-                    System.out.println(" \t name: " + parser.getCurrentName());
+                    System.out.println(" \t name: " + parser.currentName());
                     readTable(parser, conn);
                 } else if (parser.getCurrentToken() == JsonToken.START_OBJECT) {
                     // TODO
-                } else if ("name".equals(parser.getCurrentName())) {
+                } else if ("name".equals(parser.currentName())) {
                     // TODO
-                } else if ("tables".equals(parser.getCurrentName())) {
+                } else if ("tables".equals(parser.currentName())) {
                     // TODO
                 }
             }
@@ -101,23 +101,23 @@ public class JsonImportor extends AbstractDataImportor {
      * Read table.
      *
      * @param parser the parser
-     * @param conn   the conn
+     * @param conn the conn
      * @throws Exception the exception
      */
     private void readTable(JsonParser parser, Connection conn) throws Exception {
-        //		System.out.println("readTable - name : " + parser.getCurrentName() + " " + parser.getCurrentToken());
+        //		System.out.println("readTable - name : " + parser.currentName() + " " + parser.getCurrentToken());
         Statement statement = conn.createStatement();
         String tableName = null;
         String pkMapping = null;
         while (parser.nextToken() != JsonToken.END_ARRAY) {
             System.out.print(" readTable token: " + parser.getCurrentToken().asString());
-            System.out.println(" \t name: " + parser.getCurrentName());
+            System.out.println(" \t name: " + parser.currentName());
             if (parser.getCurrentToken() == JsonToken.START_ARRAY) {
                 readRows(parser, statement, tableName, pkMapping);
-            } else if ("name".equals(parser.getCurrentName())) {
+            } else if ("name".equals(parser.currentName())) {
                 parser.nextToken();
                 tableName = parser.getText();
-            } else if ("pkMapping".equals(parser.getCurrentName())) {
+            } else if ("pkMapping".equals(parser.currentName())) {
                 parser.nextToken();
                 pkMapping = parser.getText();
             }
@@ -132,7 +132,7 @@ public class JsonImportor extends AbstractDataImportor {
     /**
      * Read rows.
      *
-     * @param parser    the parser
+     * @param parser the parser
      * @param statement the statement
      * @param tableName the table name
      * @param pkMapping the pk mapping
@@ -155,7 +155,7 @@ public class JsonImportor extends AbstractDataImportor {
         while (parser.nextToken() != JsonToken.END_ARRAY) {
             if (parser.getCurrentToken() == JsonToken.START_OBJECT) {
                 System.out.print(" readTable token: " + parser.getCurrentToken().asString());
-                System.out.println(" \t name: " + parser.getCurrentName());
+                System.out.println(" \t name: " + parser.currentName());
                 readRow(parser, statement, tableName, pkMappings, prep);
             }
         }
@@ -164,27 +164,27 @@ public class JsonImportor extends AbstractDataImportor {
     /**
      * Read row.
      *
-     * @param parser     the parser
-     * @param statement  the statement
-     * @param tableName  the table name
+     * @param parser the parser
+     * @param statement the statement
+     * @param tableName the table name
      * @param pkMappings the pk mappings
-     * @param prep       the prep
+     * @param prep the prep
      * @throws Exception the exception
      */
     private void readRow(JsonParser parser, Statement statement, String tableName, String[] pkMappings,
-            PreparedStatement prep) throws Exception {
-        //		System.out.println("readRow - name : " + parser.getCurrentName() + " " + parser.getCurrentToken());
+        PreparedStatement prep) throws Exception {
+        //		System.out.println("readRow - name : " + parser.currentName() + " " + parser.getCurrentToken());
         Map<String, Map<String, String>> columnsMap = new HashMap<>();
         while (parser.nextToken() != JsonToken.END_OBJECT) {
             if (parser.getCurrentToken() == JsonToken.FIELD_NAME) {
                 Map<String, String> column = new HashMap<>();
-                columnsMap.put(parser.getCurrentName(), column);
+                columnsMap.put(parser.currentName(), column);
                 parser.nextToken();
 
                 while (parser.nextToken() != JsonToken.END_OBJECT) {
                     if (parser.getCurrentToken() == JsonToken.FIELD_NAME) {
                         parser.nextToken();
-                        column.put(parser.getCurrentName(), parser.getText());
+                        column.put(parser.currentName(), parser.getText());
                     }
                 }
             }
@@ -194,11 +194,11 @@ public class JsonImportor extends AbstractDataImportor {
             //				while(parser.nextToken() != JsonToken.END_OBJECT) {
             //					if (parser.getCurrentToken() == JsonToken.FIELD_NAME) {
             //						parser.nextToken();
-            //						column.put(parser.getCurrentName(), parser.getText());
+            //						column.put(parser.currentName(), parser.getText());
             //					}
             //				}
             //			} else if (parser.getCurrentToken() == JsonToken.FIELD_NAME){
-            //				columnsMap.put(parser.getCurrentName(), column);
+            //				columnsMap.put(parser.currentName(), column);
             //			}
         }
         //		System.out.println("row:" + columnsMap);
@@ -235,13 +235,13 @@ public class JsonImportor extends AbstractDataImportor {
      * Update.
      *
      * @param columnsMap the columns map
-     * @param tableName  the table name
-     * @param statement  the statement
+     * @param tableName the table name
+     * @param statement the statement
      * @param pkMappings the pk mappings
      * @throws SQLException the SQL exception
      */
     private void update(Map<String, Map<String, String>> columnsMap, String tableName, Statement statement,
-            String[] pkMappings) throws SQLException {
+        String[] pkMappings) throws SQLException {
         StringBuilder updateSql = new StringBuilder();
         StringBuilder condition = new StringBuilder();
         StringBuilder values = new StringBuilder();
@@ -254,7 +254,7 @@ public class JsonImportor extends AbstractDataImportor {
         RecordModel recordModel = new RecordModel(tableName);
         for (Entry<String, Map<String, String>> entry : columnsMap.entrySet()) {
             ValueModel valueModel = new ValueModel(entry.getKey(), getType(entry.getValue().get("type")),
-                    entry.getValue().get("value"));
+                entry.getValue().get("value"));
             recordModel.add(valueModel);
         }
 
@@ -281,7 +281,7 @@ public class JsonImportor extends AbstractDataImportor {
                         condition.append(" and ");
                     }
                     condition.append(getDialect().wrapName(columnName.toUpperCase())).append(" = ")
-                            .append(getValueToSql(value, type, entry.getValue().get("null")));
+                        .append(getValueToSql(value, type, entry.getValue().get("null")));
                     isPkColumn = true;
                 }
             }
@@ -289,7 +289,7 @@ public class JsonImportor extends AbstractDataImportor {
             // 列名大写
             if (!isPkColumn) {
                 values.append(" ").append(getDialect().wrapName(columnName.toUpperCase())).append(" = ")
-                        .append(getValueToSql(value, type, entry.getValue().get("null"))).append(",");
+                    .append(getValueToSql(value, type, entry.getValue().get("null"))).append(",");
             }
         }
         if (values.length() > 0 && values.lastIndexOf(",") + 1 == values.length()) {
@@ -300,7 +300,7 @@ public class JsonImportor extends AbstractDataImportor {
         }
         // 表名大写
         updateSql.append("UPDATE ").append(getDialect().wrapName(tableName.toUpperCase())).append(" SET ")
-                .append(values).append(" WHERE ").append(condition);
+            .append(values).append(" WHERE ").append(condition);
         logger.trace("update sql : {}", updateSql.toString());
         statement.addBatch(updateSql.toString());
     }
@@ -309,17 +309,17 @@ public class JsonImportor extends AbstractDataImportor {
      * Insert.
      *
      * @param columnsMap the columns map
-     * @param tableName  the table name
-     * @param statement  the statement
+     * @param tableName the table name
+     * @param statement the statement
      * @throws SQLException the SQL exception
      */
     private void insert(Map<String, Map<String, String>> columnsMap, String tableName, Statement statement)
-            throws SQLException {
+        throws SQLException {
         // 准备 recordModel
         RecordModel recordModel = new RecordModel(tableName);
         for (Entry<String, Map<String, String>> entry : columnsMap.entrySet()) {
             ValueModel valueModel = new ValueModel(entry.getKey(), getType(entry.getValue().get("type")),
-                    entry.getValue().get("value"));
+                entry.getValue().get("value"));
             recordModel.add(valueModel);
         }
 
@@ -358,7 +358,7 @@ public class JsonImportor extends AbstractDataImportor {
         columns.append(values.toString());
         // 表名大写
         insertSql.append("INSERT INTO ").append(getDialect().wrapName(tableName.toUpperCase())).append(columns)
-                .append(";");
+            .append(";");
         logger.trace("insert sql : {}", insertSql.toString());
         statement.addBatch(insertSql.toString());
     }

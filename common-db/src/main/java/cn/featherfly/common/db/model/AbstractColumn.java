@@ -5,7 +5,6 @@ import java.sql.SQLType;
 
 import cn.featherfly.common.db.Column;
 import cn.featherfly.common.db.Table;
-import cn.featherfly.common.lang.Lang;
 
 /**
  * AbstractColumn.
@@ -50,8 +49,11 @@ public abstract class AbstractColumn implements Column {
     /** The autoincrement. */
     protected boolean autoincrement;
 
-    // TODO 后续加入unique实现
-    //    protected boolean unique;
+    protected boolean unique;
+
+    protected boolean insertable = true;
+
+    protected boolean updatable = true;
 
     /** The table. */
     protected Table table;
@@ -73,34 +75,29 @@ public abstract class AbstractColumn implements Column {
         this.name = name;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
         result = prime * result + (autoincrement ? 1231 : 1237);
-        //        result = prime * result + columnIndex;
+        result = prime * result + columnIndex;
         result = prime * result + decimalDigits;
         result = prime * result + (defaultValue == null ? 0 : defaultValue.hashCode());
+        result = prime * result + (insertable ? 1231 : 1237);
         result = prime * result + (name == null ? 0 : name.hashCode());
         result = prime * result + (nullable ? 1231 : 1237);
         result = prime * result + (primaryKey ? 1231 : 1237);
         result = prime * result + (remark == null ? 0 : remark.hashCode());
         result = prime * result + size;
         result = prime * result + (sqlType == null ? 0 : sqlType.hashCode());
+        result = prime * result + (table == null ? 0 : table.hashCode());
         result = prime * result + type;
         result = prime * result + (typeName == null ? 0 : typeName.hashCode());
-        if (table != null && Lang.isNotEmpty(table.getName())) {
-            result = prime * result + table.getName().hashCode();
-        }
+        result = prime * result + (unique ? 1231 : 1237);
+        result = prime * result + (updatable ? 1231 : 1237);
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -109,50 +106,81 @@ public abstract class AbstractColumn implements Column {
         if (obj == null) {
             return false;
         }
-        if (!(obj instanceof Column)) {
+        if (getClass() != obj.getClass()) {
             return false;
         }
-        Column other = (Column) obj;
-        if (autoincrement != other.isAutoincrement()) {
+        AbstractColumn other = (AbstractColumn) obj;
+        if (autoincrement != other.autoincrement) {
             return false;
         }
-        //        if (columnIndex != other.getColumnIndex()) {
-        //            return false;
-        //        }
-        if (decimalDigits != other.getDecimalDigits()) {
+        if (columnIndex != other.columnIndex) {
             return false;
         }
-        if (!Lang.equals(defaultValue, other.getDefaultValue())) {
+        if (decimalDigits != other.decimalDigits) {
             return false;
         }
-        if (!Lang.equals(name, other.getName())) {
-            return false;
-        }
-        if (nullable != other.isNullable()) {
-            return false;
-        }
-        if (primaryKey != other.isPrimaryKey()) {
-            return false;
-        }
-        if (!Lang.equals(remark, other.getRemark())) {
-            return false;
-        }
-        if (size != other.getSize()) {
-            return false;
-        }
-        if (!Lang.equals(sqlType, other.getSqlType())) {
-            return false;
-        }
-        if (type != other.getType()) {
-            return false;
-        }
-        if (!Lang.equals(typeName, other.getTypeName())) {
-            return false;
-        }
-        if (table != null && Lang.isNotEmpty(table.getName())) {
-            if (!Lang.equals(table.getName(), other.getTable().getName())) {
+        if (defaultValue == null) {
+            if (other.defaultValue != null) {
                 return false;
             }
+        } else if (!defaultValue.equals(other.defaultValue)) {
+            return false;
+        }
+        if (insertable != other.insertable) {
+            return false;
+        }
+        if (name == null) {
+            if (other.name != null) {
+                return false;
+            }
+        } else if (!name.equals(other.name)) {
+            return false;
+        }
+        if (nullable != other.nullable) {
+            return false;
+        }
+        if (primaryKey != other.primaryKey) {
+            return false;
+        }
+        if (remark == null) {
+            if (other.remark != null) {
+                return false;
+            }
+        } else if (!remark.equals(other.remark)) {
+            return false;
+        }
+        if (size != other.size) {
+            return false;
+        }
+        if (sqlType == null) {
+            if (other.sqlType != null) {
+                return false;
+            }
+        } else if (!sqlType.equals(other.sqlType)) {
+            return false;
+        }
+        if (table == null) {
+            if (other.table != null) {
+                return false;
+            }
+        } else if (!table.equals(other.table)) {
+            return false;
+        }
+        if (type != other.type) {
+            return false;
+        }
+        if (typeName == null) {
+            if (other.typeName != null) {
+                return false;
+            }
+        } else if (!typeName.equals(other.typeName)) {
+            return false;
+        }
+        if (unique != other.unique) {
+            return false;
+        }
+        if (updatable != other.updatable) {
+            return false;
         }
         return true;
     }
@@ -272,20 +300,21 @@ public abstract class AbstractColumn implements Column {
         return table;
     }
 
-    //    /**
-    //     * {@inheritDoc}
-    //     */
-    //    @Override
-    //    public boolean isUnique() {
-    //        return unique;
-    //    }
-    //
-    //    /**
-    //     * 设置unique
-    //     *
-    //     * @param unique unique
-    //     */
-    //    public void setUnique(boolean unique) {
-    //        this.unique = unique;
-    //    }
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isUnique() {
+        return unique;
+    }
+
+    @Override
+    public boolean isInsertable() {
+        return insertable;
+    }
+
+    @Override
+    public boolean isUpdatable() {
+        return updatable;
+    }
 }

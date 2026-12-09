@@ -9,6 +9,7 @@ import org.testng.annotations.Test;
 
 import cn.featherfly.common.bean.AsmPropertyAccessorFactory;
 import cn.featherfly.common.db.JdbcTestBase;
+import cn.featherfly.common.db.mapping.JavaxProcessor;
 import cn.featherfly.common.db.mapping.JdbcClassMapping;
 import cn.featherfly.common.db.mapping.SqlTypeMappingManager;
 import cn.featherfly.common.db.mapping.StrictJdbcMappingFactory;
@@ -41,7 +42,8 @@ public class MigratorTest extends JdbcTestBase {
     public void init() {
         sqlTypeMappingManager = new SqlTypeMappingManager();
         DatabaseMetadata metadata = DatabaseMetadataManager.getDefaultManager().create(dataSource);
-        factory = new StrictJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager, new IdGeneratorManager(),
+        factory = new StrictJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager,
+            new JavaxProcessor(dialect, sqlTypeMappingManager, new IdGeneratorManager()),
             new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
         migrator = new Migrator(dataSource, dialect, sqlTypeMappingManager);
         factory.setCheckMapping(false);

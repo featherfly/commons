@@ -12,7 +12,9 @@ dependencies {
     //api group: 'cn.featherfly.common', name: 'common-tuple', version: '1.0.0'
     //api group: 'com.speedment.common', name: 'tuple', version: '3.2.10'
 
-    api "javax.persistence:javax.persistence-api:2.2"
+    implementation "javax.persistence:javax.persistence-api:2.2"
+    
+    implementation "jakarta.persistence:jakarta.persistence-api:3.2.0"
     
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.20.1'
     

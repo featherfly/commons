@@ -25,7 +25,8 @@ public class ClassMappingMulityEmbeddedTest extends JdbcTestBase {
     @BeforeClass
     public void init() {
         DatabaseMetadata metadata = DatabaseMetadataManager.getDefaultManager().create(dataSource);
-        factory = new CompatibleJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager, new IdGeneratorManager(),
+        factory = new CompatibleJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager,
+            new JavaxProcessor(dialect, sqlTypeMappingManager, new IdGeneratorManager()),
             new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
     }
 

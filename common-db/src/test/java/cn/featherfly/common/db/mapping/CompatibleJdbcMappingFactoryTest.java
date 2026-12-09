@@ -13,7 +13,8 @@ import static org.testng.Assert.assertEquals;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
-import cn.featherfly.common.bean.AsmPropertyAccessorFactory;
+import cn.featherfly.common.bean.PropertyAccessorFactory;
+import cn.featherfly.common.bean.ReflectionPropertyAccessorFactory;
 import cn.featherfly.common.db.JdbcTestBase;
 import cn.featherfly.common.db.mapping.pojo.UserInfo3;
 import cn.featherfly.common.db.mapping.pojo.UserInfo32;
@@ -33,11 +34,16 @@ public class CompatibleJdbcMappingFactoryTest extends JdbcTestBase {
 
     private SqlTypeMappingManager sqlTypeMappingManager = new SqlTypeMappingManager();
 
+    private PropertyAccessorFactory propertyAccessorFactory =
+        new ReflectionPropertyAccessorFactory();
+    //        new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader());
+
     @BeforeClass
     public void beforeClass() {
         DatabaseMetadata metadata = DatabaseMetadataManager.getDefaultManager().create(dataSource);
-        factory = new CompatibleJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager, new IdGeneratorManager(),
-            new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
+        factory = new CompatibleJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager,
+            new JavaxProcessor(dialect, sqlTypeMappingManager, new IdGeneratorManager()),
+            propertyAccessorFactory);
     }
 
     @Test

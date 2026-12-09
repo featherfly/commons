@@ -9,7 +9,7 @@ import cn.featherfly.common.db.builder.model.SelectColumnElement;
 import cn.featherfly.common.db.dialect.Dialect;
 import cn.featherfly.common.lang.AssertIllegalArgument;
 import cn.featherfly.common.lang.Lang;
-import cn.featherfly.common.lang.Strings;
+import cn.featherfly.common.lang.Str;
 
 /**
  * sql select basic builder. columns with given table.
@@ -17,7 +17,7 @@ import cn.featherfly.common.lang.Strings;
  * @author zhongj
  */
 public class SqlSelectColumnsTableMetadataBuilder
-        extends AbstractSqlSelectColumnsBuilder<SqlSelectColumnsTableMetadataBuilder> {
+    extends AbstractSqlSelectColumnsBuilder<SqlSelectColumnsTableMetadataBuilder> {
 
     /** The table metadata. */
     protected final Table table;
@@ -29,7 +29,7 @@ public class SqlSelectColumnsTableMetadataBuilder
      * Instantiates a new sql select columns basic builder.
      *
      * @param dialect dialect
-     * @param table   the table metadata
+     * @param table the table metadata
      */
     public SqlSelectColumnsTableMetadataBuilder(Dialect dialect, Table table) {
         this(dialect, table, null);
@@ -38,8 +38,8 @@ public class SqlSelectColumnsTableMetadataBuilder
     /**
      * Instantiates a new sql select columns basic builder.
      *
-     * @param dialect    dialect
-     * @param table      the table metadata
+     * @param dialect dialect
+     * @param table the table metadata
      * @param tableAlias table name alias
      */
     public SqlSelectColumnsTableMetadataBuilder(Dialect dialect, Table table, String tableAlias) {
@@ -49,13 +49,13 @@ public class SqlSelectColumnsTableMetadataBuilder
     /**
      * Instantiates a new sql select columns basic builder.
      *
-     * @param dialect               dialect
-     * @param table                 the table metadata
-     * @param tableAlias            table name alias
+     * @param dialect dialect
+     * @param table the table metadata
+     * @param tableAlias table name alias
      * @param prefixColumnAliasName the prefix column alias name
      */
     public SqlSelectColumnsTableMetadataBuilder(Dialect dialect, Table table, String tableAlias,
-            String prefixColumnAliasName) {
+        String prefixColumnAliasName) {
         super(dialect, tableAlias);
         AssertIllegalArgument.isNotNull(table, "table");
         this.table = table;
@@ -75,7 +75,7 @@ public class SqlSelectColumnsTableMetadataBuilder
                 SelectColumnElement column = new SelectColumnElement(c);
                 column.setTableAlias(tableAlias);
                 column.setAlias(buildAsName(Lang.ifNull(column.getAlias(), column.getName()),
-                        getPrefixColumnAliasName(), dialect, false));
+                    getPrefixColumnAliasName(), dialect, false));
                 columnsBuilder.append(column).append(Chars.COMMA).append(Chars.SPACE);
             }
             columnsBuilder.delete(columnsBuilder.length() - 2, columnsBuilder.length());
@@ -88,7 +88,7 @@ public class SqlSelectColumnsTableMetadataBuilder
     }
 
     private static String buildSelectColumnsSql(Table table, String tableAlias, String prefixColumnAliasName,
-            Dialect dialect) {
+        Dialect dialect) {
         StringBuilder selectSql = new StringBuilder();
         for (Column column : table.getColumns()) {
             selectSql.append(buildSelectColumnsSql(tableAlias, column, prefixColumnAliasName, dialect));
@@ -100,14 +100,14 @@ public class SqlSelectColumnsTableMetadataBuilder
     }
 
     private static String buildSelectColumnsSql(String tableAlias, Column column, String prefixColumnAliasName,
-            Dialect dialect) {
+        Dialect dialect) {
         StringBuilder selectSql = new StringBuilder();
-        if (Strings.isNotBlank(tableAlias)) {
+        if (Str.isNotBlank(tableAlias)) {
             selectSql.append(tableAlias).append(Chars.DOT);
         }
         selectSql.append(dialect.wrapName(column.name())).append(Chars.SPACE)
-                .append(buildAsName(column.name(), prefixColumnAliasName, dialect)).append(Chars.COMMA)
-                .append(Chars.SPACE);
+            .append(buildAsName(column.name(), prefixColumnAliasName, dialect)).append(Chars.COMMA)
+            .append(Chars.SPACE);
         return selectSql.toString();
     }
 

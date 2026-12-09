@@ -4,7 +4,7 @@ package cn.featherfly.common.db.mapping;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
-import cn.featherfly.common.bean.AsmPropertyAccessorFactory;
+import cn.featherfly.common.bean.ReflectionPropertyAccessorFactory;
 import cn.featherfly.common.db.JdbcTestBase;
 import cn.featherfly.common.db.mapping.pojo.Entity;
 import cn.featherfly.common.db.mapping.pojo.Role;
@@ -14,9 +14,7 @@ import cn.featherfly.common.db.metadata.DatabaseMetadataManager;
 import cn.featherfly.common.repository.id.IdGeneratorManager;
 
 /**
- * <p>
- * JdbcMappingFactoryTest
- * </p>
+ * ObjectToDbMappingFactoryMysqlTest.
  *
  * @author zhongj
  */
@@ -30,8 +28,11 @@ public class ObjectToDbMappingFactoryMysqlTest extends JdbcTestBase {
     @BeforeClass
     public void init() {
         DatabaseMetadata metadata = DatabaseMetadataManager.getDefaultManager().create(dataSource);
-        factory = new StrictJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager, new IdGeneratorManager(),
-            new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
+        factory = new StrictJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager,
+            new JavaxProcessor(dialect, sqlTypeMappingManager, new IdGeneratorManager()),
+            //            new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader())
+            new ReflectionPropertyAccessorFactory() //
+        );
     }
 
     @Test

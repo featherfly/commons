@@ -3110,7 +3110,7 @@ public final class JdbcUtils {
             if (Lang.isEmpty(name)) {
                 name = resultSetMetaData.getColumnName(columnIndex);
                 if (camelCaseWithUnderLine) {
-                    name = WordUtils.parseToUpperFirst(name.toLowerCase(), '_');
+                    name = WordUtils.parseToLowerCamelCase(name.toLowerCase(), '_');
                 }
             }
             return name;
@@ -3141,7 +3141,7 @@ public final class JdbcUtils {
             String name = resultSetMetaData.getColumnLabel(columnIndex);
             if (Lang.isEmpty(name)) {
                 name = resultSetMetaData.getColumnName(columnIndex);
-                name = WordUtils.parseToUpperFirst(name.toLowerCase(), camelCaseWithSymbol);
+                name = WordUtils.parseToLowerCamelCase(name.toLowerCase(), camelCaseWithSymbol);
             }
             return name;
         } catch (SQLException e) {

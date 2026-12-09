@@ -39,7 +39,8 @@ public class IdGeneratorTest extends JdbcTestBase {
         IdGeneratorManager idGeneratorManager = new IdGeneratorManager();
         idGeneratorManager.add("uuid", new UUIDGenerator());
         metadata = DatabaseMetadataManager.getDefaultManager().create(dataSource);
-        factory = new CompatibleJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager, idGeneratorManager,
+        factory = new CompatibleJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager,
+            new JavaxProcessor(dialect, sqlTypeMappingManager, idGeneratorManager),
             new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
     }
 
@@ -53,7 +54,8 @@ public class IdGeneratorTest extends JdbcTestBase {
 
     @Test(expectedExceptions = JdbcMappingException.class)
     public void uuidNotFound() {
-        factory = new CompatibleJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager, new IdGeneratorManager(),
+        factory = new CompatibleJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager,
+            new JavaxProcessor(dialect, sqlTypeMappingManager, new IdGeneratorManager()),
             new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
 
         JdbcClassMapping<UuidTable> mapping = factory.getClassMapping(UuidTable.class);

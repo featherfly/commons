@@ -1,3 +1,11 @@
+# 0.9.0 2026-12-10
+
+feat:
+1. 加入JpaProcess把JPA注解逻辑从MappingFactory中提取出来，用于后续兼容javax和jakarta
+
+fix:
+1. fix MySQLDialect.getPaginationSql SQL generation error
+
 # 0.8.2 2026-11-24
 
 feat:

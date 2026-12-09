@@ -67,6 +67,15 @@ public interface Column extends Field {
      *
      * @return the size
      */
+    default int size() {
+        return getSize();
+    }
+
+    /**
+     * Gets the size.
+     *
+     * @return the size
+     */
     int getSize();
 
     /**
@@ -75,6 +84,15 @@ public interface Column extends Field {
      * @return the column index
      */
     int getColumnIndex();
+
+    /**
+     * Checks if is nullable.
+     *
+     * @return true, if is nullable
+     */
+    default boolean nullable() {
+        return isNullable();
+    }
 
     /**
      * Checks if is nullable.
@@ -97,6 +115,10 @@ public interface Column extends Field {
      */
     int getDecimalDigits();
 
+    default int scale() {
+        return getDecimalDigits();
+    }
+
     /**
      * Checks if is autoincrement.
      *
@@ -111,4 +133,27 @@ public interface Column extends Field {
      */
     Table getTable();
     //    boolean isUnique();
+
+    boolean isInsertable();
+
+    default boolean insertable() {
+        return isInsertable();
+    }
+
+    boolean isUpdatable();
+
+    default boolean updatable() {
+        return isUpdatable();
+    }
+
+    boolean isUnique();
+
+    /**
+     * Unique.
+     *
+     * @return true, if successful
+     */
+    default boolean unique() {
+        return isUnique();
+    }
 }

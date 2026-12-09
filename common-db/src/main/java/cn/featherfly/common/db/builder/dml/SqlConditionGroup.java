@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 import cn.featherfly.common.db.builder.BuilderUtils;
 import cn.featherfly.common.db.dialect.Dialect;
 import cn.featherfly.common.lang.AssertIllegalArgument;
-import cn.featherfly.common.lang.Strings;
+import cn.featherfly.common.lang.Str;
 import cn.featherfly.common.operator.ComparisonOperator;
 import cn.featherfly.common.operator.LogicOperator;
 import cn.featherfly.common.repository.builder.BuilderException;
@@ -48,9 +48,9 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     /**
      * Instantiates a new sql condition group.
      *
-     * @param dialect        the dialect
+     * @param dialect the dialect
      * @param ignoreStrategy the ignore strategy
-     * @param sort           the sort
+     * @param sort the sort
      */
     public SqlConditionGroup(Dialect dialect, Predicate<?> ignoreStrategy, SqlSortBuilder sort) {
         this(dialect, null, ignoreStrategy, sort);
@@ -59,10 +59,10 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     /**
      * Instantiates a new sql condition group.
      *
-     * @param dialect        dialect
-     * @param queryAlias     queryAlias
+     * @param dialect dialect
+     * @param queryAlias queryAlias
      * @param ignoreStrategy the ignore strategy
-     * @param sort           SortBuilder
+     * @param sort SortBuilder
      */
     public SqlConditionGroup(Dialect dialect, String queryAlias, Predicate<?> ignoreStrategy, SqlSortBuilder sort) {
         this(dialect, queryAlias, ignoreStrategy, sort, null);
@@ -71,14 +71,14 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     /**
      * Instantiates a new sql condition group.
      *
-     * @param dialect        dialect
-     * @param queryAlias     queryAlias
+     * @param dialect dialect
+     * @param queryAlias queryAlias
      * @param ignoreStrategy the ignore strategy
-     * @param sort           排序器
-     * @param parent         上级组
+     * @param sort 排序器
+     * @param parent 上级组
      */
     SqlConditionGroup(Dialect dialect, String queryAlias, Predicate<?> ignoreStrategy, SqlSortBuilder sort,
-            SqlConditionGroup parent) {
+        SqlConditionGroup parent) {
         this.dialect = dialect;
         this.sort = sort;
         this.parent = parent;
@@ -121,7 +121,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder lt(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.LT, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.LT, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -131,7 +131,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder le(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.LE, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.LE, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -141,7 +141,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder eq(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.EQ, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.EQ, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -151,7 +151,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder ne(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.NE, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.NE, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -161,7 +161,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder ge(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.GE, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.GE, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -171,7 +171,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder gt(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.GT, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.GT, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -181,7 +181,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder sw(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.SW, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.SW, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -191,7 +191,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder co(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.CO, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.CO, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -201,7 +201,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder ew(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.EW, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.EW, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -211,7 +211,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder in(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.IN, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.IN, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -221,7 +221,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder ni(String name, Object value) {
         addCondition(
-                new SqlConditionExpression(dialect, name, value, ComparisonOperator.NI, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, value, ComparisonOperator.NI, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -231,7 +231,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder isn(String name) {
         addCondition(
-                new SqlConditionExpression(dialect, name, null, ComparisonOperator.ISN, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, null, ComparisonOperator.ISN, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -241,7 +241,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
     @Override
     public LogicBuilder inn(String name) {
         addCondition(
-                new SqlConditionExpression(dialect, name, null, ComparisonOperator.INN, queryAlias, ignoreStrategy));
+            new SqlConditionExpression(dialect, name, null, ComparisonOperator.INN, queryAlias, ignoreStrategy));
         return this;
     }
 
@@ -281,7 +281,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
             Expression last = conditions.get(conditions.size() - 1);
             if (last instanceof SqlLogicExpression) {
                 throw new BuilderException(BuilderExceptionCode
-                        .createNoConditionBehindCode(((SqlLogicExpression) last).getLogicOperator().name()));
+                    .createNoConditionBehindCode(((SqlLogicExpression) last).getLogicOperator().name()));
             }
         }
 
@@ -289,7 +289,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
         List<Expression> availableExpressions = new ArrayList<>();
         for (Expression expression : conditions) {
             String condition = expression.build();
-            if (Strings.isNotBlank(condition)) {
+            if (Str.isNotBlank(condition)) {
                 availableConditions.add(condition);
                 availableExpressions.add(expression);
             } else {
@@ -370,7 +370,7 @@ public class SqlConditionGroup implements ConditionGroup, SqlConditionBuilder {
         if (previousCondition != null) {
             if (previousCondition.getClass().isInstance(condition)) {
                 throw new BuilderException(
-                        BuilderExceptionCode.createNextToSameConditionCode(condition.getClass().getName()));
+                    BuilderExceptionCode.createNextToSameConditionCode(condition.getClass().getName()));
             }
         }
         previousCondition = condition;

@@ -7,9 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.persistence.Column;
 import javax.persistence.Embedded;
-import javax.persistence.Id;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToOne;
 
@@ -17,7 +15,6 @@ import cn.featherfly.common.bean.BeanDescriptor;
 import cn.featherfly.common.bean.BeanProperty;
 import cn.featherfly.common.bean.PropertyAccessor;
 import cn.featherfly.common.bean.PropertyAccessorFactory;
-import cn.featherfly.common.bean.matcher.BeanPropertyAnnotationMatcher;
 import cn.featherfly.common.bean.matcher.BeanPropertyNameRegexMatcher;
 import cn.featherfly.common.constant.Chars;
 import cn.featherfly.common.db.Table;
@@ -26,9 +23,7 @@ import cn.featherfly.common.db.metadata.DatabaseMetadata;
 import cn.featherfly.common.lang.Lang;
 import cn.featherfly.common.lang.SystemPropertyUtils;
 import cn.featherfly.common.lang.WordUtils;
-import cn.featherfly.common.operator.LogicOperator;
 import cn.featherfly.common.repository.id.IdGenerator;
-import cn.featherfly.common.repository.id.IdGeneratorManager;
 import cn.featherfly.common.repository.mapping.ClassNameConversion;
 import cn.featherfly.common.repository.mapping.PrimaryKey;
 import cn.featherfly.common.repository.mapping.PropertyMapping.Mode;
@@ -50,13 +45,13 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
      * @param metadata the metadata
      * @param dialect the dialect
      * @param sqlTypeMappingManager the sql type mapping manager
-     * @param idGeneratorManager the id generator manager
+     * @param jpaProcessor the jpa processor
      * @param propertyAccessorFactory the property accessor factory
      */
     public CompatibleJdbcMappingFactory(DatabaseMetadata metadata, Dialect dialect,
-        SqlTypeMappingManager sqlTypeMappingManager, IdGeneratorManager idGeneratorManager,
+        SqlTypeMappingManager sqlTypeMappingManager, JpaProcessor jpaProcessor,
         PropertyAccessorFactory propertyAccessorFactory) {
-        this(metadata, dialect, sqlTypeMappingManager, idGeneratorManager, null, null, propertyAccessorFactory);
+        this(metadata, dialect, sqlTypeMappingManager, jpaProcessor, null, null, propertyAccessorFactory);
     }
 
     /**
@@ -65,16 +60,16 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
      * @param metadata the metadata
      * @param dialect the dialect
      * @param sqlTypeMappingManager the sql type mapping manager
-     * @param idGeneratorManager the id generator manager
+     * @param jpaProcessor the jpa processor
      * @param classNameConversions the class name conversions
      * @param propertyNameConversions the property name conversions
      * @param propertyAccessorFactory the property accessor factory
      */
     public CompatibleJdbcMappingFactory(DatabaseMetadata metadata, Dialect dialect,
-        SqlTypeMappingManager sqlTypeMappingManager, IdGeneratorManager idGeneratorManager,
+        SqlTypeMappingManager sqlTypeMappingManager, JpaProcessor jpaProcessor,
         List<ClassNameConversion> classNameConversions, List<PropertyNameConversion> propertyNameConversions,
         PropertyAccessorFactory propertyAccessorFactory) {
-        super(metadata, dialect, sqlTypeMappingManager, idGeneratorManager, classNameConversions,
+        super(metadata, dialect, sqlTypeMappingManager, jpaProcessor, classNameConversions,
             propertyNameConversions, propertyAccessorFactory);
 
         for (Table table : metadata.getTables()) {
@@ -96,7 +91,6 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
         // // 从对象中读取有Column的列，找到显示映射，使用scan扫描
         BeanDescriptor<T> bd = BeanDescriptor.getBeanDescriptor(type);
         String tableName = getMappingTableName(type);
-        //        tableName = dialect.convertTableOrColumnName(tableName);
         String tn = compatibleTableNames.get(tableName);
         if (tn == null) {
             tn = compatibleTableNames.get(type.getSimpleName());
@@ -117,8 +111,7 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
         PropertyAccessor<
             T> propertyAccessor = propertyAccessorFactory.create(type, Thread.currentThread().getContextClassLoader());
 
-        Collection<BeanProperty<?, ?>> bps = bd.findBeanPropertys(
-            new BeanPropertyAnnotationMatcher(LogicOperator.OR, Id.class, Column.class, Embedded.class));
+        Collection<BeanProperty<?, ?>> bps = jpaProcessor.findMappingProperties(bd);
 
         boolean findPk = false;
         for (BeanProperty<?, ?> beanProperty : bps) {
@@ -178,8 +171,9 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
             columnMapping.setGetter(obj -> (Serializable) propertyAccessor.getPropertyValue(obj,
                 mapping.getPropertyIndex(), columnMapping.getPropertyIndex()));
 
-            Column column = bp.getAnnotation(Column.class);
-            if (column != null) {
+            // Column column = bp.getAnnotation(Column.class);
+            // if (column != null) {
+            if (jpaProcessor.isColumnAnnotated(bp)) {
                 if (logger.isDebugEnabled()) {
                     logInfo.append(String.format("%s###\t%s -> %s", SystemPropertyUtils.getLineSeparator(),
                         mapping.getPropertyName() + "." + columnMapping.getPropertyName(),
@@ -204,41 +198,13 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
         }
     }
 
-    //    private void mappingForeignKey(JdbcPropertyMapping mapping, BeanProperty<?, ?> beanProperty, String columnName,
-    //        PropertyAccessor<Object> propertyAccessor, StringBuilder logInfo) {
-    //        mapping.setMode(Mode.MANY_TO_ONE);
-    //        BeanDescriptor<?> bd = BeanDescriptor.getBeanDescriptor(beanProperty.getType());
-    //        Collection<BeanProperty<?, ?>> bps = bd.findBeanPropertys(new BeanPropertyAnnotationMatcher(Id.class));
-    //        if (Lang.isEmpty(bps)) {
-    //            throw new JdbcMappingException("#no.id.property", new Object[] { beanProperty.getType().getName() });
-    //        }
-    //        for (BeanProperty<?, ?> bp : bps) {
-    //            JdbcPropertyMapping columnMapping = new JdbcPropertyMapping();
-    //            columnMapping.setRepositoryFieldName(columnName);
-    //            setJavaSqlTypeMapper(columnMapping, bp);
-    //            setPropertyMapping(columnMapping, bp);
-    //            columnMapping.setSetter((obj, value) -> propertyAccessor.setPropertyValue(obj,
-    //                new int[] { mapping.getPropertyIndex(), columnMapping.getPropertyIndex() }, value));
-    //            columnMapping.setGetter(obj -> propertyAccessor.getPropertyValue(obj,
-    //                new int[] { mapping.getPropertyIndex(), columnMapping.getPropertyIndex() }));
-    //            columnMapping.setPrimaryKey(mapping.getPrimaryKey());
-    //            if (logger.isDebugEnabled()) {
-    //                logInfo.append(String.format("%s###\t%s -> %s", SystemPropertyUtils.getLineSeparator(),
-    //                    mapping.getPropertyName() + "." + columnMapping.getPropertyName(),
-    //                    columnMapping.getRepositoryFieldName()));
-    //            }
-    //            setColumnMapping(columnMapping, bp);
-    //            mapping.add(columnMapping);
-    //        }
-    //    }
-
     private boolean mappingWithJpa(Table tableMetadata, BeanProperty<Object, Serializable> beanProperty,
         Map<String, JdbcPropertyMapping> tableMapping, PropertyAccessor<Object> propertyAccessor,
         StringBuilder logInfo) {
         if (isTransient(beanProperty, logInfo)) {
             return false;
         }
-        boolean isPk = beanProperty.hasAnnotation(Id.class);
+        boolean isPk = jpaProcessor.isPrimaryKey(beanProperty);
         JdbcPropertyMapping mapping = new JdbcPropertyMapping();
 
         Embedded embedded = beanProperty.getAnnotation(Embedded.class);
@@ -249,8 +215,8 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
             String columnName = getMappingColumnName(beanProperty);
             if (Lang.isNotEmpty(columnName)) {
                 columnName = dialect.convertTableOrColumnName(columnName);
-                //                setJavaSqlTypeMapper(mapping, beanProperty);
-                //                setPropertyMapping(mapping, beanProperty);
+                // setJavaSqlTypeMapper(mapping, beanProperty);
+                // setPropertyMapping(mapping, beanProperty);
                 mapping.setProperty(propertyAccessor.getProperty(beanProperty.getIndex()));
                 mapping.setSetter(mapping.getProperty()::set);
                 mapping.setGetter(mapping.getProperty()::get);
@@ -302,8 +268,8 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
         // 名称转换为小写
         String columnNameLowerCase = cmd.getName().toLowerCase();
         if (!nameSet.containsKey(columnNameLowerCase)) {
-            // 转换下划线，并使用驼峰
-            String propertyName = WordUtils.parseToUpperFirst(columnNameLowerCase, Chars.UNDER_LINE_CHAR);
+            // snake_case to lowerCameCase, 蛇形转换为小驼峰
+            String propertyName = WordUtils.parseToLowerCamelCase(columnNameLowerCase, Chars.UNDER_LINE_CHAR);
             @SuppressWarnings("unchecked")
             BeanProperty<?, Serializable> beanProperty = (BeanProperty<?, Serializable>) bd
                 .findBeanProperty(new BeanPropertyNameRegexMatcher(propertyName));
@@ -370,7 +336,7 @@ public class CompatibleJdbcMappingFactory extends AbstractJdbcMappingFactory {
     }
 
     private String toUpperCamelCase(String tableOrColumnName) {
-        // 转换下划线，并使用大驼峰
-        return WordUtils.upperCaseFirst(WordUtils.parseToUpperFirst(tableOrColumnName, Chars.UNDER_LINE_CHAR));
+        // snake_case to UpperCameCase, 蛇形转换为大驼峰
+        return WordUtils.parseToUpperCamelCase(tableOrColumnName, Chars.UNDER_LINE_CHAR);
     }
 }

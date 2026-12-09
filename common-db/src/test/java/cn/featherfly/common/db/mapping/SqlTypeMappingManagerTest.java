@@ -42,9 +42,7 @@ import cn.featherfly.common.lang.reflect.Type;
 import cn.featherfly.common.structure.ChainMapImpl;
 
 /**
- * <p>
- * SqlTypeMappingManagerTest
- * </p>
+ * SqlTypeMappingManagerTest.
  *
  * @author zhongj
  */
@@ -360,7 +358,8 @@ public class SqlTypeMappingManagerTest extends JdbcTestBase {
         manager.regist(
             new ObjectToJsonMapper<>(type).addAllow("cms_article", "content2").addAllow("cms_article", "content3"));
 
-        String insert = "INSERT INTO `db_test`.`cms_article` (`ID`, `title`, `content2`, `content3`) VALUES (null, ?, ?, ?)";
+        String insert =
+            "INSERT INTO `db_test`.`cms_article` (`ID`, `title`, `content2`, `content3`) VALUES (null, ?, ?, ?)";
         Content content3 = new Content();
         content3.setDescp("c_descp");
         content3.setImg("c_img");
@@ -413,7 +412,8 @@ public class SqlTypeMappingManagerTest extends JdbcTestBase {
         // 因为添加了许可条件，则会进行表名，列名的筛选
         // 只添加了表名的content3的映射，下面使用Content对象对content2获取时就会出现错误
 
-        String insert = "INSERT INTO `db_test`.`cms_article` (`ID`, `title`, `content2`, `content3`) VALUES (null, ?, ?, ?)";
+        String insert =
+            "INSERT INTO `db_test`.`cms_article` (`ID`, `title`, `content2`, `content3`) VALUES (null, ?, ?, ?)";
         Content content3 = new Content();
         content3.setDescp("c_descp");
         content3.setImg("c_img");
@@ -463,7 +463,8 @@ public class SqlTypeMappingManagerTest extends JdbcTestBase {
 
         manager.regist(Article.class, new ObjectToJsonMapper<>(type));
 
-        String insert = "INSERT INTO `db_test`.`cms_article` (`ID`, `title`, `content2`, `content3`) VALUES (null, ?, ?, ?)";
+        String insert =
+            "INSERT INTO `db_test`.`cms_article` (`ID`, `title`, `content2`, `content3`) VALUES (null, ?, ?, ?)";
         Content content3 = new Content();
         content3.setDescp("c_descp");
         content3.setImg("c_img");
@@ -525,7 +526,8 @@ public class SqlTypeMappingManagerTest extends JdbcTestBase {
         BeanProperty<?, Map<String, Content>> bpContent3 = bd.getBeanProperty(Article2::getContent3);
         manager.regist(bpContent3, new ObjectToJsonMapper<>(bpContent3));
 
-        String insert = "INSERT INTO `db_test`.`cms_article` (`ID`, `title`, `content`, `content2`, `content3`) VALUES (null, ?, ?, ?, ?)";
+        String insert =
+            "INSERT INTO `db_test`.`cms_article` (`ID`, `title`, `content`, `content2`, `content3`) VALUES (null, ?, ?, ?, ?)";
         Content content3 = new Content();
         content3.setDescp("c3_descp");
         content3.setImg("c3_img");

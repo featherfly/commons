@@ -29,12 +29,13 @@ public class ClassMappingUtilsTest2 extends JdbcTestBase {
 
     @BeforeClass
     public void setup() {
-        SqlTypeMappingManager manager = new SqlTypeMappingManager();
+        SqlTypeMappingManager sqlTypeMappingManager = new SqlTypeMappingManager();
         factory = new CompatibleJdbcMappingFactory(DatabaseMetadataManager.getDefaultManager().create(dataSource),
-            dialect, manager, new IdGeneratorManager(),
+            dialect, sqlTypeMappingManager,
+            new JavaxProcessor(dialect, sqlTypeMappingManager, new IdGeneratorManager()),
             new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
         factory2 = new StrictJdbcMappingFactory(DatabaseMetadataManager.getDefaultManager().create(dataSource), dialect,
-            manager, new IdGeneratorManager(),
+            sqlTypeMappingManager, new JavaxProcessor(dialect, sqlTypeMappingManager, new IdGeneratorManager()),
             new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
     }
 

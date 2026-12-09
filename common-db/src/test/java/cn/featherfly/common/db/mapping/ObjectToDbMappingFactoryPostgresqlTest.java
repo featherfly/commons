@@ -15,9 +15,7 @@ import cn.featherfly.common.repository.id.IdGeneratorManager;
 import cn.featherfly.common.repository.mapping.MappingException;
 
 /**
- * <p>
- * JdbcMappingFactoryTest
- * </p>
+ * ObjectToDbMappingFactoryPostgresqlTest.
  *
  * @author zhongj
  */
@@ -31,7 +29,8 @@ public class ObjectToDbMappingFactoryPostgresqlTest extends JdbcTestBase {
     @BeforeClass
     public void init() {
         DatabaseMetadata metadata = DatabaseMetadataManager.getDefaultManager().create(dataSource);
-        factory = new StrictJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager, new IdGeneratorManager(),
+        factory = new StrictJdbcMappingFactory(metadata, dialect, sqlTypeMappingManager,
+            new JavaxProcessor(dialect, sqlTypeMappingManager, new IdGeneratorManager()),
             new AsmPropertyAccessorFactory(Thread.currentThread().getContextClassLoader()));
     }
 

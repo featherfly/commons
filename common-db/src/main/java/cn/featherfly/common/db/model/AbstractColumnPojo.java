@@ -117,6 +117,42 @@ public abstract class AbstractColumnPojo<C extends Column> extends AbstractColum
     }
 
     /**
+     * 设置insertable.
+     *
+     * @param insertable insertable
+     * @return the t
+     */
+    @SuppressWarnings("unchecked")
+    public C setInsertable(boolean insertable) {
+        this.insertable = insertable;
+        return (C) this;
+    }
+
+    /**
+     * 设置updatable.
+     *
+     * @param updatable updatable
+     * @return the t
+     */
+    @SuppressWarnings("unchecked")
+    public C setUpdatable(boolean updatable) {
+        this.updatable = updatable;
+        return (C) this;
+    }
+
+    /**
+     * 设置unique.
+     *
+     * @param unique unique
+     * @return the t
+     */
+    @SuppressWarnings("unchecked")
+    public C setUnique(boolean unique) {
+        this.unique = unique;
+        return (C) this;
+    }
+
+    /**
      * 设置columnIndex.
      *
      * @param columnIndex columnIndex
